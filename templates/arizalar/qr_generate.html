@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Kod Generatsiya</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <main class="tm-main">
+    <div class="container">
+      <h2>QR Kod Generatsiya</h2>
+      <p>Muassasa uchun noyob QR kod generatsiya qilish</p>
+      
+      <form method="post" style="max-width:400px; margin-top:20px;">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Muassasa nomi</label>
+          <input type="text" name="organization" class="tm-input" placeholder="Masalan: Andijon-46" required>
+        </div>
+        <div class="form-group" style="margin-top:15px;">
+          <label>Chop etish format</label>
+          <div class="btn-group">
+            <button type="submit" name="format" value="png" class="btn btn-primary">PNG</button>
+            <button type="submit" name="format" value="pdf" class="btn btn-secondary">PDF</button>
+          </div>
+        </div>
+      </form>
+      
+      {% if qr_image_url %}
+        <div class="card mt-3">
+          <h3>Yurilgan QR Kod</h3>
+          <img src="{{ qr_image_url }}" alt="QR Kod" style="max-width:200px; margin:10px auto; display:block;">
+          <p>Matn: ARIZA_{{ organization }}</p>
+        </div>
+      {% endif %}
+      
+      <div class="tm-footer-links" style="margin-top:30px;">
+        <a href="{% url 'panel_dashboard' %}">Boshqaruv paneliga qaytish</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Form submitdan oldin QR kod rasmini yuklash
+    document.querySelector('form').addEventListener('submit', function() {
+      const btn = this.querySelector('button[type="submit"]');
+      if (btn) btn.textContent = "Generatsiya...";
+    });
+  </script>
+</body>
+</html>

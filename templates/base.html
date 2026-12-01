@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Direktor paneli — 46-maktab{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{% url 'panel_dashboard' %}" class="brand">
+        <span class="brand-badge">46</span>
+        <span>
+          46-maktab — Direktor paneli
+          <span class="brand-sub">Faqat maktab direktori uchun yopiq boshqaruv bo'limi</span>
+        </span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{% url 'home' %}" class="nav-link">Murojaat formasi</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'panel_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'panel_dashboard' %}active{% endif %}">
+            Murojaatlar
+          </a>
+          <a href="{% url 'panel_sorovnoma_tahlili' %}" class="nav-link {% if request.resolver_match.url_name == 'panel_sorovnoma_tahlili' %}active{% endif %}">
+            So'rovnoma tahlili
+          </a>
+          <form method="post" action="{% url 'panel_logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm">Chiqish</button>
+          </form>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="panel-main">
+    <div class="container">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Direktor kirishi — 46-maktab{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:440px; margin:30px auto;">
+  <h1 class="card-title">Maktab direktori kirishi</h1>
+  <p class="card-subtitle">
+    Kelib tushgan taklif, e'tiroz va so'rovnomalarni faqat maktab direktori ko'rishi mumkin.
+  </p>
+
+  {% if form.errors %}
+    <div class="alert alert-error">Login yoki parol noto'g'ri. Qayta urinib ko'ring.</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="tm-field">
+      <label class="tm-label" for="id_username">Login</label>
+      <input type="text" name="username" id="id_username" class="tm-input" required autofocus>
+    </div>
+    <div class="tm-field">
+      <label class="tm-label" for="id_password">Parol</label>
+      <input type="password" name="password" id="id_password" class="tm-input" required>
+    </div>
+    <button type="submit" class="tm-submit-btn" style="margin-top:8px;">
+      Panelga kirish
+    </button>
+  </form>
+</div>
+{% endblock %}

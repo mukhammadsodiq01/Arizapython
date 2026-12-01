@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}So'rovnoma tahlili — Direktor paneli{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+  <div>
+    <h1 style="margin:0; font-size:1.5rem;">So'rovnoma natijalari tahlili</h1>
+    <p style="margin:4px 0 0; color:var(--muted); font-size:0.9rem;">
+      Jami tanlangan guruh bo'yicha to'ldirilgan so'rovnomalar: <strong>{{ jami_soni }} ta</strong>
+    </p>
+  </div>
+  <a href="{% url 'panel_dashboard' %}?turi=sorovnoma" class="btn btn-secondary">So'rovnomalar ro'yxati</a>
+</div>
+
+<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+  {% for val, label in kimlar %}
+    <a href="?rol={{ val }}" class="btn {% if rol == val %}btn-primary{% else %}btn-secondary{% endif %}">
+      {{ label }}
+    </a>
+  {% endfor %}
+</div>
+
+<div style="display:flex; flex-direction:column; gap:16px;">
+  {% for item in tahlil %}
+    <div class="card">
+      <h2 style="margin:0 0 14px; font-size:1.05rem;">{{ item.raqam }}-savol. {{ item.savol }}</h2>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        {% for v in item.variantlar %}
+          <div>
+            <div style="display:flex; justify-content:space-between; gap:10px; font-size:0.88rem;">
+              <span>{{ v.nomi }}</span>
+              <strong>{{ v.soni }} ta ({{ v.foiz }}%)</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:{{ v.foiz }}%;"></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if item.boshqa_izohlar %}
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+          <strong style="font-size:0.85rem;">"Boshqa" javoblar izohlari:</strong>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:0.86rem; color:var(--muted);">
+            {% for b in item.boshqa_izohlar %}
+              <li><span class="code-pill">{{ b.raqam }}</span> <strong>{{ b.fish }}:</strong> {{ b.matn }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

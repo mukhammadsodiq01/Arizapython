@@ -1,0 +1,449 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>46-MAKTAB DIREKTORI QABULXONASI</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<main class="tm-main">
+  <!-- Yuqori muassasa sarlavhasi va til almashtirgich -->
+  <div class="tm-top-bar">
+    <div class="tm-brand">
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <rect width="48" height="48" rx="14" fill="#1f56e0"/>
+        <path d="M24 11L11 18L24 25L37 18L24 11Z" fill="#ffffff"/>
+        <path d="M15 21.5V30.5C15 33 19 35.5 24 35.5C29 35.5 33 33 33 30.5V21.5L24 26.5L15 21.5Z" fill="rgba(255,255,255,0.85)"/>
+      </svg>
+      <div class="tm-brand-text">
+        <span class="tm-brand-sub" data-i18n="top_org_sub">Andijon shahar maktabgacha va maktab ta'lim bo'limi</span>
+        <span class="tm-brand-title" data-i18n="top_org_name">46-umumiy o'rta ta'lim maktabi</span>
+      </div>
+    </div>
+
+    <div class="tm-lang-pills" id="top-lang-pills" style="display:none;">
+      {% for kod, nomi, qisqa in tillar %}
+        <button type="button" class="tm-lang-pill" data-lang="{{ kod }}" aria-pressed="false">{{ nomi }}</button>
+      {% endfor %}
+    </div>
+
+    {% if qr_kod %}
+    <div class="tm-lang-pills" style="margin-left:auto;">
+      <span style="background:#e0f7fa;color:#0277bd;padding:4px 8px;border-radius:12px;font-weight:600;font-size:0.8rem;">
+        QR kodi: {{ qr_kod }} - {{ muassasa_ismi|default:'Umumiy murojaat' }}
+      </span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 1-ekran: Tilni tanlash oynasi (tm.edu.uz dagi kabi) -->
+  <section class="tm-gate-wrap" id="lang-gate">
+    <div class="tm-gate-card">
+      <h2 class="tm-gate-title">Tilni tanlang · Тилни танланг · Выберите язык</h2>
+      <div class="tm-gate-list">
+        {% for kod, nomi, qisqa in tillar %}
+          <button type="button" class="tm-gate-btn" data-lang="{{ kod }}">
+            <span class="tm-gate-badge">{{ qisqa }}</span>
+            <span>{{ nomi }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="tm-footer-links">
+      <a href="{% url 'ariza_tekshirish' %}">Murojaat holatini tekshirish</a>
+      <span>&bull;</span>
+      <a href="{% url 'panel_login' %}">Direktor kirishi</a>
+    </div>
+  </section>
+
+  <!-- 2-ekran: Asosiy murojaat formasi -->
+  <div id="main-app" style="display:none; flex-direction:column; gap:14px;">
+    <!-- Maktab ko'k banneri -->
+    <header class="tm-banner">
+      <div class="tm-banner-kicker" data-i18n="banner_type">Umumiy o'rta ta'lim maktabi</div>
+      <h1 data-i18n="banner_title">"ANDIJON SHAHAR MAKTABGACHA VA MAKTAB TA'LIM BO'LIMI 46-UMUMIY O'RTA TA'LIM MAKTABI" DAVLAT MUASSASASI</h1>
+      <div class="tm-banner-loc" data-i18n="banner_location">Andijon shahri, Andijon viloyati</div>
+      <div class="tm-banner-pill">
+        <span data-i18n="banner_director_note">Murojaatlar to'g'ridan-to'g'ri maktab direktoriga yuboriladi</span>
+      </div>
+    </header>
+
+    {% if form.errors %}
+      <div class="alert alert-error">
+        {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+        {% for field in form %}
+          {% for err in field.errors %}<div>{{ err }}</div>{% endfor %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" id="tm-form" style="display:flex; flex-direction:column; gap:14px;" novalidate>
+      {% csrf_token %}
+      {{ form.ariza_turi }}
+      {{ form.arizachi_turi }}
+      {{ form.til }}
+      {{ form.sorovnoma_json }}
+
+      <!-- 3 ta rejim tablari -->
+      <div class="tm-tabs" role="tablist">
+        <button type="button" class="tm-tab" role="tab" data-mode="taklif" aria-selected="true" data-i18n="tab_taklif">Taklif</button>
+        <button type="button" class="tm-tab" role="tab" data-mode="etiroz" aria-selected="false" data-i18n="tab_etiroz">E'tiroz</button>
+        <button type="button" class="tm-tab" role="tab" data-mode="sorovnoma" aria-selected="false" data-i18n="tab_sorovnoma">So'rovnoma</button>
+      </div>
+
+      <!-- Siz kimsiz? -->
+      <section class="tm-card">
+        <h2 class="tm-card-title" data-i18n="role_heading">Siz kimsiz?</h2>
+        <div class="tm-role-grid">
+          <button type="button" class="tm-role-btn" data-role="staff" aria-pressed="false" data-i18n="role_staff">Xodimlar va o'qituvchilar</button>
+          <button type="button" class="tm-role-btn" data-role="student" aria-pressed="false" data-i18n="role_student">O'quvchi</button>
+          <button type="button" class="tm-role-btn" data-role="parent" aria-pressed="true" data-i18n="role_parent">Ota-ona</button>
+        </div>
+      </section>
+
+      <!-- Taklif / E'tiroz bo'limi -->
+      <section class="tm-card" id="text-section">
+        <div class="tm-field">
+          <label class="tm-label" for="comment" id="comment-label">Taklifingiz</label>
+          {{ form.matn }}
+        </div>
+
+        <label class="tm-upload-label" for="file-upload">
+          <span>📎</span>
+          <span data-i18n="attach_label">Rasm yoki hujjat biriktirish</span>
+        </label>
+        {{ form.hujjatlar }}
+        <div class="help-text" style="margin-top:6px;" data-i18n="attach_hint">
+          Rasm, audio, video, PDF yoki DOC — har biri 10 MB gacha, ko'pi bilan 5 ta fayl
+        </div>
+        <div class="tm-file-chips" id="file-chips"></div>
+      </section>
+
+      <!-- So'rovnoma bo'limi -->
+      <section id="survey-section" style="display:none;">
+        <div class="tm-progress-wrap">
+          <div class="tm-progress-top">
+            <span id="survey-role-title">Ota-ona uchun so'rovnoma</span>
+            <span id="survey-counter">0 / 5</span>
+          </div>
+          <div class="tm-progress-track">
+            <div class="tm-progress-fill" id="survey-progress"></div>
+          </div>
+        </div>
+        <div class="tm-q-list" id="survey-questions"></div>
+      </section>
+
+      <!-- Aloqa uchun -->
+      <section class="tm-card">
+        <h2 class="tm-card-title" data-i18n="contact_heading">Aloqa uchun</h2>
+        <div class="tm-field">
+          <label class="tm-label" for="fio">
+            <span data-i18n="fio_label">F.I.Sh.</span> <span class="tm-req">*</span>
+          </label>
+          {{ form.arizachi_fish }}
+        </div>
+        <div class="tm-field">
+          <label class="tm-label" for="phone">
+            <span data-i18n="phone_label">Telefon raqam</span> <span class="tm-req">*</span>
+          </label>
+          {{ form.telefon }}
+        </div>
+      </section>
+
+      <!-- Yopishqoq Yuborish tugmasi -->
+      <div class="tm-submit-sticky">
+        <button type="submit" class="tm-submit-btn" id="submit-btn" data-i18n="submit_btn">Direktorga yuborish</button>
+      </div>
+    </form>
+
+    <div class="tm-footer-links">
+      <a href="{% url 'ariza_tekshirish' %}" data-i18n="check_status_link">Murojaat holatini tekshirish</a>
+      <span>&bull;</span>
+      <a href="{% url 'panel_login' %}" data-i18n="director_login_link">Direktor kirishi</a>
+    </div>
+  </div>
+</main>
+
+<script>
+const MATNLAR = {{ matnlar_json|safe }};
+const SOROVNOMALAR = {{ sorovnomalar_json|default:"{}"|safe }};
+const HAS_POST_ERROR = {{ post_xato|yesno:"true,false" }};
+const INITIAL_LANG = "{{ tanlangan_til|escapejs }}";
+
+const state = {
+  lang: INITIAL_LANG || "uz",
+  mode: document.getElementById("id_ariza_turi").value || "taklif",
+  role: document.getElementById("id_arizachi_turi").value || "parent",
+  answers: {},
+  files: [],
+};
+
+try {
+  const savedSurvey = document.getElementById("id_sorovnoma_json").value;
+  if (savedSurvey) state.answers = JSON.parse(savedSurvey);
+} catch (e) {}
+
+const gateEl = document.getElementById("lang-gate");
+const appEl = document.getElementById("main-app");
+const topLangEl = document.getElementById("top-lang-pills");
+const modeInput = document.getElementById("id_ariza_turi");
+const roleInput = document.getElementById("id_arizachi_turi");
+const tilInput = document.getElementById("id_til");
+const surveyInput = document.getElementById("id_sorovnoma_json");
+const commentEl = document.getElementById("comment");
+const fioEl = document.getElementById("fio");
+const phoneEl = document.getElementById("phone");
+const submitBtn = document.getElementById("submit-btn");
+const fileInput = document.getElementById("file-upload");
+const fileChipsEl = document.getElementById("file-chips");
+
+function openAppWithLang(lang) {
+  state.lang = MATNLAR[lang] ? lang : "uz";
+  tilInput.value = state.lang;
+  gateEl.style.display = "none";
+  appEl.style.display = "flex";
+  topLangEl.style.display = "inline-flex";
+  applyTranslations();
+  renderModeAndRole();
+}
+
+function applyTranslations() {
+  const t = MATNLAR[state.lang] || MATNLAR.uz;
+  document.title = t.page_title;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (t[key]) el.textContent = t[key];
+  });
+  fioEl.placeholder = t.fio_placeholder;
+  phoneEl.placeholder = t.phone_placeholder;
+
+  document.querySelectorAll(".tm-lang-pill").forEach((btn) => {
+    btn.setAttribute("aria-pressed", btn.dataset.lang === state.lang ? "true" : "false");
+  });
+  updateCommentMeta();
+}
+
+function updateCommentMeta() {
+  const t = MATNLAR[state.lang] || MATNLAR.uz;
+  const lbl = document.getElementById("comment-label");
+  if (state.mode === "etiroz") {
+    lbl.textContent = t.etiroz_label;
+    commentEl.placeholder = t.etiroz_placeholder;
+  } else {
+    lbl.textContent = t.taklif_label;
+    commentEl.placeholder = t.taklif_placeholder;
+  }
+}
+
+function renderModeAndRole() {
+  modeInput.value = state.mode;
+  roleInput.value = state.role;
+
+  document.querySelectorAll(".tm-tab").forEach((tab) => {
+    tab.setAttribute("aria-selected", tab.dataset.mode === state.mode ? "true" : "false");
+  });
+  document.querySelectorAll(".tm-role-btn").forEach((btn) => {
+    btn.setAttribute("aria-pressed", btn.dataset.role === state.role ? "true" : "false");
+  });
+
+  const textSec = document.getElementById("text-section");
+  const surveySec = document.getElementById("survey-section");
+  if (state.mode === "sorovnoma") {
+    textSec.style.display = "none";
+    surveySec.style.display = "block";
+    renderSurvey();
+  } else {
+    textSec.style.display = "block";
+    surveySec.style.display = "none";
+    updateCommentMeta();
+  }
+  updateSubmitState();
+}
+
+function renderSurvey() {
+  const t = MATNLAR[state.lang] || MATNLAR.uz;
+  const roleLabel =
+    state.role === "staff" ? t.role_staff : state.role === "student" ? t.role_student : t.role_parent;
+  document.getElementById("survey-role-title").textContent = `${roleLabel} ${t.survey_for}`;
+
+  const questions = (SOROVNOMALAR[state.role] && SOROVNOMALAR[state.role][state.lang]) || [];
+  const container = document.getElementById("survey-questions");
+  container.innerHTML = "";
+
+  questions.forEach((q, idx) => {
+    const card = document.createElement("div");
+    card.className = "tm-card";
+
+    const meta = document.createElement("div");
+    meta.className = "tm-q-meta";
+    const kindLabel = q.turi === "radio" ? t.single_choice : t.multi_choice;
+    meta.textContent = `${idx + 1}${t.question_word} · ${kindLabel}`;
+    card.appendChild(meta);
+
+    const title = document.createElement("h3");
+    title.className = "tm-q-title";
+    title.textContent = q.savol;
+    card.appendChild(title);
+
+    const optsWrap = document.createElement("div");
+    optsWrap.className = "tm-opts";
+
+    const qState = state.answers[q.id] || { javoblar: [], boshqa: "" };
+    const otherOptionName = q.variantlar[q.variantlar.length - 1];
+
+    q.variantlar.forEach((optText) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tm-opt" + (qState.javoblar.includes(optText) ? " selected" : "");
+
+      const mark = document.createElement("span");
+      mark.className = "tm-mark " + (q.turi === "radio" ? "radio" : "check");
+      btn.appendChild(mark);
+
+      const span = document.createElement("span");
+      span.textContent = optText;
+      btn.appendChild(span);
+
+      btn.addEventListener("click", () => {
+        const cur = state.answers[q.id] || { javoblar: [], boshqa: "" };
+        if (q.turi === "radio") {
+          cur.javoblar = [optText];
+        } else {
+          if (cur.javoblar.includes(optText)) {
+            cur.javoblar = cur.javoblar.filter((v) => v !== optText);
+          } else {
+            cur.javoblar = [...cur.javoblar, optText];
+          }
+        }
+        state.answers[q.id] = cur;
+        renderSurvey();
+        updateSubmitState();
+      });
+
+      optsWrap.appendChild(btn);
+
+      if (optText === otherOptionName && qState.javoblar.includes(otherOptionName)) {
+        const otherInput = document.createElement("input");
+        otherInput.type = "text";
+        otherInput.maxLength = 1000;
+        otherInput.className = "tm-input tm-other-input";
+        otherInput.placeholder = t.other_placeholder;
+        otherInput.value = qState.boshqa || "";
+        otherInput.addEventListener("input", (e) => {
+          state.answers[q.id] = state.answers[q.id] || { javoblar: [otherOptionName], boshqa: "" };
+          state.answers[q.id].boshqa = e.target.value;
+          syncSurveyJson();
+        });
+        optsWrap.appendChild(otherInput);
+      }
+    });
+
+    card.appendChild(optsWrap);
+    container.appendChild(card);
+  });
+
+  const answeredCount = questions.filter((q) => {
+    const item = state.answers[q.id];
+    return item && item.javoblar && item.javoblar.length > 0;
+  }).length;
+  document.getElementById("survey-counter").textContent = `${answeredCount} / ${questions.length}`;
+  document.getElementById("survey-progress").style.width = `${(answeredCount / (questions.length || 1)) * 100}%`;
+  syncSurveyJson();
+}
+
+function syncSurveyJson() {
+  surveyInput.value = JSON.stringify(state.answers);
+}
+
+function updateSubmitState() {
+  const hasName = fioEl.value.trim().length >= 3;
+  const digits = phoneEl.value.replace(/\D/g, "");
+  const hasPhone = digits.length >= 9;
+
+  let bodyReady = false;
+  if (state.mode === "sorovnoma") {
+    const questions = (SOROVNOMALAR[state.role] && SOROVNOMALAR[state.role][state.lang]) || [];
+    bodyReady =
+      questions.length > 0 &&
+      questions.every((q) => state.answers[q.id] && state.answers[q.id].javoblar.length > 0);
+  } else {
+    bodyReady = commentEl.value.trim().length > 0;
+  }
+  submitBtn.disabled = !(hasName && hasPhone && bodyReady);
+}
+
+function renderFileChips() {
+  fileChipsEl.innerHTML = "";
+  const dt = new DataTransfer();
+  state.files.forEach((file, idx) => {
+    dt.items.add(file);
+    const chip = document.createElement("div");
+    chip.className = "tm-file-chip";
+    const sizeKb = file.size < 1024 * 1024
+      ? `${(file.size / 1024).toFixed(0)} KB`
+      : `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+    chip.innerHTML = `<span>${file.name} (${sizeKb})</span>`;
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "tm-file-remove";
+    rm.textContent = "×";
+    rm.addEventListener("click", () => {
+      state.files.splice(idx, 1);
+      renderFileChips();
+    });
+    chip.appendChild(rm);
+    fileChipsEl.appendChild(chip);
+  });
+  fileInput.files = dt.files;
+}
+
+fileInput.addEventListener("change", () => {
+  const picked = Array.from(fileInput.files || []);
+  state.files = [...state.files, ...picked].slice(0, 5);
+  renderFileChips();
+});
+
+document.querySelectorAll(".tm-gate-btn, .tm-lang-pill").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const oldLang = state.lang;
+    const newLang = btn.dataset.lang;
+    if (oldLang !== newLang) {
+      state.answers = {};
+    }
+    openAppWithLang(newLang);
+  });
+});
+
+document.querySelectorAll(".tm-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    state.mode = tab.dataset.mode;
+    renderModeAndRole();
+  });
+});
+
+document.querySelectorAll(".tm-role-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (state.role !== btn.dataset.role) {
+      state.role = btn.dataset.role;
+      state.answers = {};
+    }
+    renderModeAndRole();
+  });
+});
+
+[commentEl, fioEl, phoneEl].forEach((el) => {
+  el.addEventListener("input", updateSubmitState);
+});
+
+document.getElementById("tm-form").addEventListener("submit", () => {
+  syncSurveyJson();
+});
+
+if (HAS_POST_ERROR || new URLSearchParams(window.location.search).has("lang")) {
+  openAppWithLang(state.lang);
+}
+</script>
+</body>
+</html>

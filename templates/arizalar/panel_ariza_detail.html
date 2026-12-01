@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}{{ ariza.raqam }} — Direktor ko'rib chiqishi{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+  <a href="{% url 'panel_dashboard' %}" class="btn btn-secondary btn-sm">&larr; Barcha murojaatlarga qaytish</a>
+</div>
+
+<div class="layout-2col">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="code-pill">{{ ariza.raqam }}</span>
+        <span class="badge badge-{{ ariza.ariza_turi }}">{{ ariza.get_ariza_turi_display }}</span>
+      </div>
+      <span class="badge badge-{{ ariza.holat }}">{{ ariza.get_holat_display }}</span>
+    </div>
+
+    <div class="info-list">
+      <div class="info-item">
+        <span>F.I.Sh.</span>
+        <strong>{{ ariza.arizachi_fish }}</strong>
+      </div>
+      <div class="info-item">
+        <span>Telefon raqami</span>
+        <strong>{{ ariza.telefon }}</strong>
+      </div>
+      <div class="info-item">
+        <span>Kim tomonidan</span>
+        <strong>{{ ariza.get_arizachi_turi_display }}</strong>
+      </div>
+      <div class="info-item">
+        <span>Yuborilgan vaqt</span>
+        <strong>{{ ariza.yaratilgan_vaqt|date:"d.m.Y H:i" }}</strong>
+      </div>
+    </div>
+
+    {% if ariza.matn %}
+      <div style="margin-bottom:20px;">
+        <strong style="font-size:0.9rem;">Murojaat matni:</strong>
+        <div style="margin-top:8px; padding:14px; background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; white-space:pre-line;">{{ ariza.matn }}</div>
+      </div>
+    {% endif %}
+
+    {% if ariza.sorovnoma_javoblari %}
+      <div style="margin-bottom:20px;">
+        <strong style="font-size:0.92rem;">So'rovnoma javoblari:</strong>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+          {% for j in ariza.sorovnoma_javoblari %}
+            <div style="padding:12px 14px; background:var(--surface-alt); border:1px solid var(--border); border-radius:12px;">
+              <div style="font-weight:700; font-size:0.9rem; margin-bottom:6px;">
+                {{ forloop.counter }}. {{ j.savol }}
+              </div>
+              <ul style="margin:0; padding-left:18px; color:var(--navy); font-size:0.88rem;">
+                {% for tanlov in j.javoblar %}
+                  <li>{{ tanlov }}</li>
+                {% endfor %}
+              </ul>
+              {% if j.boshqa %}
+                <div style="margin-top:6px; font-size:0.86rem; color:var(--ink);">
+                  <strong>Boshqa izoh:</strong> {{ j.boshqa }}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div style="margin-bottom:20px;">
+      <strong style="font-size:0.9rem;">Biriktirilgan fayllar ({{ ariza.hujjatlar.count }} ta):</strong>
+      {% if ariza.hujjatlar.all %}
+        <div class="file-list">
+          {% for h in ariza.hujjatlar.all %}
+            <div class="file-item">
+              <div style="flex:1; min-width:200px;">
+                <strong>{{ h.asl_nomi }}</strong>
+                <div class="help-text">{{ h.hajmi_matn }}</div>
+                {% if h.rasmmi %}
+                  <img src="{% url 'panel_hujjat_yuklab_olish' h.pk %}" alt="{{ h.asl_nomi }}" class="preview-img">
+                {% elif h.audiomi %}
+                  <audio controls style="width:100%; margin-top:8px;">
+                    <source src="{% url 'panel_hujjat_yuklab_olish' h.pk %}">
+                  </audio>
+                {% elif h.videomi %}
+                  <video controls style="max-width:100%; max-height:260px; margin-top:8px; border-radius:10px;">
+                    <source src="{% url 'panel_hujjat_yuklab_olish' h.pk %}">
+                  </video>
+                {% endif %}
+              </div>
+              <div style="display:flex; gap:8px;">
+                <a href="{% url 'panel_hujjat_yuklab_olish' h.pk %}" target="_blank" class="btn btn-secondary btn-sm">Ochish</a>
+                <a href="{% url 'panel_hujjat_yuklab_olish' h.pk %}?yuklash=1" class="btn btn-primary btn-sm">Yuklab olish</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="help-text" style="margin:6px 0 0;">Fayl biriktirilmagan.</p>
+      {% endif %}
+    </div>
+
+    <div>
+      <strong style="font-size:0.9rem;">Holat o'zgarishlari tarixi:</strong>
+      <ul class="timeline">
+        {% for t in ariza.tarix.all %}
+          <li class="timeline-item">
+            <strong>{{ t.get_yangi_holat_display }}</strong>
+            {% if t.izoh %}<div style="font-size:0.88rem;">{{ t.izoh }}</div>{% endif %}
+            <div class="timeline-meta">
+              {{ t.vaqt|date:"d.m.Y H:i" }}
+              {% if t.xodim %} &bull; {{ t.xodim.get_full_name|default:t.xodim.username }}{% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title" style="font-size:1.12rem;">Direktor qarori va javobi</h2>
+    <p class="card-subtitle">Holatni yangilang va murojaatchi uchun javob qoldiring.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="tm-field">
+        <label class="tm-label" for="{{ form.holat.id_for_label }}">Holati</label>
+        {{ form.holat }}
+        {% if form.holat.errors %}<ul class="error-list">{% for e in form.holat.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="tm-field">
+        <label class="tm-label" for="{{ form.direktor_javobi.id_for_label }}">Direktor javobi</label>
+        {{ form.direktor_javobi }}
+        {% if form.direktor_javobi.errors %}<ul class="error-list">{% for e in form.direktor_javobi.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <button type="submit" class="tm-submit-btn" style="margin-top:8px;">Saqlash</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

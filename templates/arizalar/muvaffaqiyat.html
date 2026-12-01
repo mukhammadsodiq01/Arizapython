@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Murojaat yuborildi — {{ ariza.raqam }}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<main class="tm-main">
+  <header class="tm-banner">
+    <div class="tm-banner-kicker">46-umumiy o'rta ta'lim maktabi</div>
+    <h1>Murojaatingiz maktab direktoriga yuborildi</h1>
+    <div class="tm-banner-loc">Andijon shahri, Andijon viloyati</div>
+  </header>
+
+  <section class="tm-card">
+    <span class="badge badge-tasdiqlandi">Qabul qilindi</span>
+    <h2 style="margin:12px 0 6px; font-size:1.25rem;">Rahmat! Murojaatingiz bevosita direktor qabulxonasiga tushdi.</h2>
+    <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+      Direktor javobini ko'rish va holatni tekshirish uchun quyidagi raqamni saqlab qo'ying.
+    </p>
+
+    <div class="tracking-box">
+      <div style="font-size:0.86rem; color:var(--navy); font-weight:700;">Murojaat raqamingiz:</div>
+      <div class="tracking-code" id="ariza-raqam">{{ ariza.raqam }}</div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="nusxaOlish()">Nusxa olish</button>
+      <span id="nusxa-xabar" style="display:none; margin-left:8px; font-size:0.84rem; color:var(--success); font-weight:700;">
+        Nusxalandi!
+      </span>
+    </div>
+
+    <div class="info-list">
+      <div class="info-item">
+        <span>F.I.Sh.</span>
+        <strong>{{ ariza.arizachi_fish }}</strong>
+      </div>
+      <div class="info-item">
+        <span>Murojaat turi</span>
+        <strong>{{ ariza.get_ariza_turi_display }} ({{ ariza.get_arizachi_turi_display }})</strong>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <a href="{% url 'ariza_tekshirish' %}?raqam={{ ariza.raqam }}" class="btn btn-primary" style="width:100%;">
+        Murojaat holatini tekshirish
+      </a>
+      <a href="{% url 'home' %}?lang={{ ariza.til }}" class="btn btn-secondary" style="width:100%;">
+        Bosh sahifaga qaytish
+      </a>
+    </div>
+  </section>
+</main>
+
+<script>
+function nusxaOlish() {
+  const text = document.getElementById("ariza-raqam").textContent.trim();
+  navigator.clipboard.writeText(text).then(() => {
+    const el = document.getElementById("nusxa-xabar");
+    el.style.display = "inline";
+    setTimeout(() => { el.style.display = "none"; }, 2000);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Murojaat holatini tekshirish — 46-maktab</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<main class="tm-main">
+  <header class="tm-banner">
+    <div class="tm-banner-kicker">46-umumiy o'rta ta'lim maktabi</div>
+    <h1>Murojaat holatini tekshirish</h1>
+    <div class="tm-banner-loc">Maktab direktorining javobini ko'rish</div>
+  </header>
+
+  <section class="tm-card">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="tm-field">
+        <label class="tm-label" for="{{ form.raqam.id_for_label }}">Murojaat raqami <span class="tm-req">*</span></label>
+        {{ form.raqam }}
+        {% if form.raqam.errors %}<ul class="error-list">{% for e in form.raqam.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="tm-field">
+        <label class="tm-label" for="{{ form.telefon.id_for_label }}">Telefon raqam <span class="tm-req">*</span></label>
+        {{ form.telefon }}
+        {% if form.telefon.errors %}<ul class="error-list">{% for e in form.telefon.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <button type="submit" class="tm-submit-btn" style="margin-top:8px;">Tekshirish</button>
+    </form>
+  </section>
+
+  {% if topilmadi %}
+    <div class="alert alert-error">
+      Kiritilgan murojaat raqami va telefon raqami bo'yicha ma'lumot topilmadi.
+    </div>
+  {% endif %}
+
+  {% if ariza %}
+    <section class="tm-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <span class="code-pill">{{ ariza.raqam }}</span>
+        <span class="badge badge-{{ ariza.holat }}">{{ ariza.get_holat_display }}</span>
+      </div>
+
+      <div class="info-list">
+        <div class="info-item">
+          <span>F.I.Sh.</span>
+          <strong>{{ ariza.arizachi_fish }}</strong>
+        </div>
+        <div class="info-item">
+          <span>Turi</span>
+          <strong>{{ ariza.get_ariza_turi_display }} ({{ ariza.get_arizachi_turi_display }})</strong>
+        </div>
+        <div class="info-item">
+          <span>Yuborilgan vaqt</span>
+          <strong>{{ ariza.yaratilgan_vaqt|date:"d.m.Y H:i" }}</strong>
+        </div>
+        <div class="info-item">
+          <span>Fayllar</span>
+          <strong>{{ ariza.hujjatlar.count }} ta</strong>
+        </div>
+      </div>
+
+      {% if ariza.matn %}
+        <div style="margin-bottom:14px;">
+          <strong style="font-size:0.88rem;">Murojaat matni:</strong>
+          <p style="margin:6px 0 0; white-space:pre-line; color:var(--muted);">{{ ariza.matn }}</p>
+        </div>
+      {% endif %}
+
+      {% if ariza.direktor_javobi %}
+        <div class="alert alert-info">
+          <strong style="display:block; margin-bottom:4px;">Maktab direktori javobi:</strong>
+          <div style="white-space:pre-line;">{{ ariza.direktor_javobi }}</div>
+          {% if ariza.javob_vaqti %}
+            <div style="font-size:0.78rem; margin-top:6px;">Vaqt: {{ ariza.javob_vaqti|date:"d.m.Y H:i" }}</div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="alert alert-info">
+          Murojaatingiz direktorga yuborilgan, hali ko'rib chiqilmoqda.
+        </div>
+      {% endif %}
+
+      <div>
+        <strong style="font-size:0.88rem;">Tarix:</strong>
+        <ul class="timeline">
+          {% for t in ariza.tarix.all %}
+            <li class="timeline-item">
+              <strong>{{ t.get_yangi_holat_display }}</strong>
+              {% if t.izoh %}<div style="font-size:0.88rem;">{{ t.izoh }}</div>{% endif %}
+              <div class="timeline-meta">{{ t.vaqt|date:"d.m.Y H:i" }}</div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="tm-footer-links">
+    <a href="{% url 'home' %}">Bosh sahifaga qaytish</a>
+    <span>&bull;</span>
+    <a href="{% url 'panel_login' %}">Direktor kirishi</a>
+  </div>
+</main>
+</body>
+</html>
